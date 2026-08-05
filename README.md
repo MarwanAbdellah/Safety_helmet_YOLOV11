@@ -1,189 +1,169 @@
 # 🪖 Safety Helmet Detection with YOLOv11
 
-A computer vision project for detecting **safety helmets** in images and videos using **YOLOv11**, combined with tools like **Ultralytics**, **Optuna**, **MLflow**, **FastAPI**, **DVC**, and **Papermill** for a scalable and trackable ML pipeline.
+[![Python](https://img.shields.io/badge/Python-3.x-blue.svg)]()
+[![Ultralytics](https://img.shields.io/badge/Ultralytics-8.3-orange.svg)]()
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.7-red.svg)]()
+[![Optuna](https://img.shields.io/badge/Optuna-4.4-green.svg)]()
+[![MLflow](https://img.shields.io/badge/MLflow-3.1-blue.svg)]()
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-teal.svg)]()
+[![DVC](https://img.shields.io/badge/DVC-3.60-blue.svg)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**Safety Helmet Detection with YOLOv11** is a computer vision project that fine-tunes a YOLOv11m model to detect **safety helmets** (helmet / no-helmet classes) in images. It combines Ultralytics YOLO with **Optuna** for automated hyperparameter search, **MLflow** for experiment tracking, **DVC** for a reproducible data and model pipeline, and a **FastAPI** endpoint for live deployment.
 
 ---
 
-## 🧠 Overview
+## ✨ Key Features
 
-This project fine-tunes a YOLOv11m model to detect safety helmets using a custom dataset. It utilizes Roboflow for data preparation, **Optuna** for automated hyperparameter search, **MLflow** for experiment logging, and **DVC** for data and model versioning. A **FastAPI** endpoint is also available for deployment.
+### 🎯 1. YOLOv11m Helmet Detection
+- Fine-tuned YOLOv11m for binary detection: `helmet` and `nohelmet` classes.
+- Annotated, bounding-box results returned as RGB PIL images.
+
+### ⚡ 2. Optuna Hyperparameter Search
+- Automated tuning over `batch`, `imgsz`, `lr0` (log scale), and `dropout` (see `params.yaml`).
+- Best-trial weights loaded for inference (`runs/trial_3/weights/best.pt`).
+
+### 🔍 3. MLflow Experiment Tracking
+- Every training run is logged and comparable in MLflow.
+
+### 📊 4. Reproducible DVC Pipeline
+- `dvc.yaml` chains `prepare` and `train` stages executed via Papermill on Jupyter notebooks.
+- Data and model artifacts versioned and tracked with DVC.
+
+### ⚡ 5. FastAPI Inference API
+- `POST /predict_helmet/` endpoint accepts an uploaded image and returns an annotated JPEG.
+- Ready to run with Uvicorn for production deployment.
 
 ---
 
-## 📁 Project Structure
+## 🏗️ System Architecture
 
+```mermaid
+graph TD
+    A[Roboflow Dataset YOLO Format] --> B[DVC Prepare - Papermill]
+    B --> C[Optuna Hyperparameter Search]
+    C --> D[MLflow Experiment Tracking]
+    D --> E[YOLOv11m Training]
+    E --> F[Best Weights best.pt]
+    F --> G[FastAPI Inference /predict_helmet]
 ```
-safety_helmet_YOLOV11/
-├── dataset/
-│   ├── train/
-│   ├── valid/
-│   ├── test/
-│   └── data.yaml
-├── dvc.yaml
-├── params.yaml
-├── runs/
-│   └── detect/
-│       └── train/
-│           └── weights/
-│               └── best.pt
-├── inference.py
-│
-├── app.py
-│
-├── notebooks/
-│   └── preprocessing.ipynb
-│   └── training.ipynb
-├── README.md
-├── requirements.txt
-└── .gitignore
-```
 
 ---
 
-## 🧪 Key Features
+## 🛠️ Technology Stack
 
-- ✅ Helmet detection using YOLOv11m
-- 📦 Dataset handled via Roboflow (exported in YOLO format)
-- 🧠 Automated hyperparameter tuning using Optuna
-- 🧪 Experiment tracking using MLflow
-- 📂 Reproducible pipelines with DVC
-- ⚡ FastAPI app for live inference
-- 📊 Jupyter/Papermill notebooks for visual analysis
+### Backend / Core
+- **Deep Learning**: Ultralytics 8.3.145 (YOLOv11m), PyTorch 2.7.0 + CUDA 11.8
+- **Hyperparameter Tuning**: Optuna 4.4.0
+- **Experiment Tracking**: MLflow 3.1.0
+
+### Data & Processing
+- **Data Pipeline**: DVC 3.60.1, Papermill 2.6.0
+- **Dataset Preparation**: Roboflow 1.1.64 (YOLO format)
+- **Image Processing**: Pillow, OpenCV
+
+### API / Interface
+- **Web API**: FastAPI 0.115.12 + Uvicorn 0.34.2
+- **Notebooks**: Jupyter (preprocessing + training)
 
 ---
 
-## 🛠 Installation
+## 🚀 Getting Started
 
-### 1. Clone the Repository
+### Prerequisites
+- **Python 3.x**
+- **Roboflow API key** for downloading the helmet dataset
+- **CUDA-compatible GPU** (recommended)
 
-```
+### 1. Repository Setup
+```bash
 git clone https://github.com/MarwanAbdellah/Safety_helmet_YOLOV11.git
 cd Safety_helmet_YOLOV11
 ```
 
 ### 2. Create and Activate a Virtual Environment
-
-```
+```bash
 python -m venv venv
 ```
-
-- **Windows**:  
-```
-venv\Scripts\activate
-```
-
-- **macOS/Linux**:  
-```
-source venv/bin/activate
-```
+- **Windows**: `venv\Scripts\activate`
+- **macOS/Linux**: `source venv/bin/activate`
 
 ### 3. Install Requirements
-
-```
+```bash
 pip install -r requirements.txt
 ```
 
----
-
-## 🚀 Running Inference
-
+### 4. Run the DVC Pipeline (Train)
+```bash
+dvc repro
 ```
+Or run the notebooks manually in order:
+- `notebooks/preprocessing.ipynb`
+- `notebooks/training.ipynb`
+
+### 5. Running Inference
+```python
 from ultralytics import YOLO
 from PIL import Image
 
-model = YOLO("runs/detect/train/weights/best.pt")
+model = YOLO("runs/trial_3/weights/best.pt")
 results = model("path/to/image.jpg")
 
 img = Image.fromarray(results[0].plot())
 img.show()
 img.save("prediction.jpg")
 ```
+Or via the provided script:
+```bash
+python inferenece.py
+```
+
+### 6. FastAPI Inference
+```bash
+uvicorn app:app --reload
+```
+Open your browser at **http://127.0.0.1:8000/docs** and POST an image to `/predict_helmet/`.
 
 ---
 
-## ⚙️ Training the Model
+## 🧪 Testing & Verification
 
-```
-!python scripts/train.py --img 640 --epochs 50 --data dataset/data.yaml --weights yolov11m.pt
-```
+No automated test suite is included; verify the pipeline as follows:
 
-Or with Optuna tuning:
-
-```
-!python scripts/optuna_search.py --trials 30
-```
+- **Training**: confirm DVC stages complete and weights appear under `runs/` (tracked runs in MLflow).
+- **Inference**: run the inference snippet and visually inspect the annotated bounding boxes for correct helmet/no-helmet labels.
+- **API**: call `/predict_helmet/` via the FastAPI docs UI and confirm a JPEG with detections is returned.
 
 ---
 
-## 🌐 FastAPI Inference
+## 📁 Project Structure
 
-Run:
-
+```text
+Safety_helmet_YOLOV11/
+├── app.py                    # FastAPI inference server
+├── inferenece.py             # YOLOv11m inference helper
+├── dvc.yaml                  # DVC pipeline (prepare + train stages)
+├── params.yaml               # Optuna search space definition
+├── notebooks/
+│   ├── preprocessing.ipynb   # Dataset preparation
+│   └── training.ipynb        # Optuna + YOLOv11m training
+├── requirements.txt
+├── .gitignore                # Ignores runs/, dataset/, mlruns/, yolo weights
+└── README.md
 ```
-cd fastapi_app
-uvicorn main:app --reload
-```
 
-Then open your browser at:  
-**http://127.0.0.1:8000/docs**
+> Note: `dataset/`, `runs/`, `mlruns/`, `optuna_runs/`, and `yolo*` weights are gitignored - recreated via `dvc repro`.
 
 ---
 
-## 📊 Dataset Source
+## 👤 Author
 
-Dataset will be available on **Roboflow**:  
-**URL:** `https://universe.roboflow.com/YOUR_PROJECT_HERE`
-
-Class annotations:
-
-| Class      | Description               |
-|------------|---------------------------|
-| `helmet`   | Person wearing helmet     |
-| `nohelmet` | Person without helmet     |
+**Marwan Abdellah**
+- **GitHub**: [@MarwanAbdellah](https://github.com/MarwanAbdellah)
+- **LinkedIn**: [Marwan Abdellah](https://www.linkedin.com/in/marwan-abdellah/)
 
 ---
 
-## 📦 Requirements
+## 📄 License
 
-```
-ultralytics
-torch
-torchvision
-optuna
-mlflow
-fastapi
-dvc
-pillow
-matplotlib
-papermill
-```
-
-Install using:
-
-```
-pip install -r requirements.txt
-```
-
----
-
-## 📌 .gitignore Suggestions
-
-```
-__pycache__/
-.venv/
-*.pt
-runs/
-*.jpg
-*.log
-.ipynb_checkpoints/
-dataset/
-```
-
----
-
-## 📬 Contact
-
-**Marwan Abdellah**  
-📧 [marawan.abdellah0@gmail.com](mailto:marawan.abdellah0@gmail.com)  
-🔗 GitHub: [@MarwanAbdellah](https://github.com/MarwanAbdellah)
-
+Distributed under the MIT License. See `LICENSE` for more information.
