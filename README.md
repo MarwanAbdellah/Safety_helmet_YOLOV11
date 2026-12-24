@@ -126,6 +126,18 @@ Open your browser at **http://127.0.0.1:8000/docs** and POST an image to `/predi
 
 ---
 
+## 📏 Results
+
+Best Optuna trial (trial 3: 640 px, batch 16, 10 epochs), on the 117 validation images (445 objects):
+
+| mAP50 | mAP50-95 | Precision | Recall |
+|---|---|---|---|
+| 0.979 | 0.733 | 0.968 | 0.951 |
+
+These are validation scores. The same images were used to choose the best trial, so expect a lower score on new images. The test split has not been scored yet.
+
+---
+
 ## 🧪 Testing & Verification
 
 No automated test suite is included; verify the pipeline as follows:
