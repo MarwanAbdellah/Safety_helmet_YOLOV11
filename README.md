@@ -72,7 +72,7 @@ graph TD
 
 ### Prerequisites
 - **Python 3.x**
-- **Roboflow API key** for downloading the helmet dataset
+- **Roboflow API key** in an environment variable named `ROBOFLOW_API_KEY`, for downloading the helmet dataset
 - **CUDA-compatible GPU** (recommended)
 
 ### 1. Repository Setup
